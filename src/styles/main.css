@@ -104,8 +104,9 @@ body.mode-play #game-root {
   background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.65));
 }
 .fx-scanlines {
-  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
-  mix-blend-mode: overlay;
+  /* Pas de mix-blend-mode : un mode de fusion au-dessus d'un canvas WebGL force une
+     relecture GPU à chaque image (chute de FPS importante). */
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
 }
 
 /* ----------------------------------------------------------------- Écrans */

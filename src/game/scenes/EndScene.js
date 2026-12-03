@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import EffectsSystem from '../systems/EffectsSystem.js';
 import { FONT_MONO } from '../constants.js';
+import { withMetrics } from '../textMetrics.js';
 
 const COLORS = [0x00e5ff, 0xff2bd6, 0xb44dff, 0x39ff88, 0xffe14d];
 const ERRORS = ['404', '500', 'ERR', 'null', 'NaN', '503', 'undefined', '0xDEAD', '</>', '418'];
@@ -41,11 +42,16 @@ export default class EndScene extends Phaser.Scene {
         loop: true,
         callback: () => {
           const t = this.add
-            .text(Phaser.Math.Between(0, W), -20, Phaser.Utils.Array.GetRandom(ERRORS), {
-              fontFamily: FONT_MONO,
-              fontSize: `${Phaser.Math.Between(12, 22)}px`,
-              color: Phaser.Math.Between(0, 3) ? '#ff3b5c' : '#ff2bd6',
-            })
+            .text(
+              Phaser.Math.Between(0, W),
+              -20,
+              Phaser.Utils.Array.GetRandom(ERRORS),
+              withMetrics(this, {
+                fontFamily: FONT_MONO,
+                fontSize: `${Phaser.Utils.Array.GetRandom([12, 16, 20])}px`,
+                color: Phaser.Math.Between(0, 3) ? '#ff3b5c' : '#ff2bd6',
+              }),
+            )
             .setAlpha(Phaser.Math.FloatBetween(0.3, 0.8));
           this.tweens.add({
             targets: t,

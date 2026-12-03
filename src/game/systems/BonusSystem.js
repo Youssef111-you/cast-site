@@ -65,7 +65,8 @@ export default class BonusSystem {
   collect(capsule) {
     const type = capsule.bonusType;
     const { x, y } = capsule;
-    capsule.destroy();
+    capsule.disableBody(true, true);
+    this.scene.time.delayedCall(0, () => capsule.destroy());
     this.collected++;
     sound.play('bonus');
     const def = BONUS_TYPES[type];

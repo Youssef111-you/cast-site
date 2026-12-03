@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import { CATEGORIES } from '../../config/categories.js';
 import { FONT_MONO } from '../constants.js';
+import { withMetrics } from '../textMetrics.js';
 
 export default class Brick extends Phaser.GameObjects.Rectangle {
   constructor(scene, placed, showLabel) {
@@ -29,12 +30,17 @@ export default class Brick extends Phaser.GameObjects.Rectangle {
       let text = prefix + brick.text;
       if (text.length > maxChars) text = text.slice(0, maxChars - 1) + '…';
       this.label = scene.add
-        .text(this.x, this.y, text, {
-          fontFamily: FONT_MONO,
-          fontSize: '10.5px',
-          color: '#eef6ff',
-          resolution: Math.min(2, window.devicePixelRatio || 1),
-        })
+        .text(
+          this.x,
+          this.y,
+          text,
+          withMetrics(scene, {
+            fontFamily: FONT_MONO,
+            fontSize: '10.5px',
+            color: '#eef6ff',
+            resolution: Math.min(2, window.devicePixelRatio || 1),
+          }),
+        )
         .setOrigin(0.5)
         .setDepth(11)
         .setAlpha(0.92);

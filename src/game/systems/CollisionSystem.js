@@ -31,7 +31,9 @@ export default class CollisionSystem {
     physics.add.overlap(scene.bonus.lasers, scene.bricks, (a, b) => {
       const [brick, laser] = pick(a, b, 'isBrick');
       if (!laser.active || !brick.alive) return;
-      laser.destroy();
+      // Désactivation immédiate, destruction à la frame suivante (on est dans un callback physique).
+      laser.disableBody(true, true);
+      scene.time.delayedCall(0, () => laser.destroy());
       scene.hitBrick(brick, 1);
     });
 

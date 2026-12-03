@@ -4,6 +4,7 @@
  */
 import Phaser from 'phaser';
 import { FONT_MONO, FONT_DISPLAY } from '../constants.js';
+import { withMetrics } from '../textMetrics.js';
 
 const MAX_FLOATING_TEXTS = 30;
 
@@ -71,7 +72,7 @@ export default class EffectsSystem {
     if (this.floating >= MAX_FLOATING_TEXTS) return;
     this.floating++;
     const t = this.scene.add
-      .text(x, y, text, { fontFamily: FONT_DISPLAY, fontSize: `${size}px`, fontStyle: '700', color, stroke: '#05040f', strokeThickness: 3 })
+      .text(x, y, text, withMetrics(this.scene, { fontFamily: FONT_DISPLAY, fontSize: `${size}px`, fontStyle: '700', color, stroke: '#05040f', strokeThickness: 3 }))
       .setOrigin(0.5)
       .setDepth(40);
     this.scene.tweens.add({
@@ -120,11 +121,12 @@ export default class EffectsSystem {
           if (this.floating >= MAX_FLOATING_TEXTS) return;
           this.floating++;
           const t = scene.add
-            .text(x - brick.width / 2 + ((i + 0.5) * brick.width) / chars.length, y, ch, {
-              fontFamily: FONT_MONO,
-              fontSize: '15px',
-              color: '#39ff88',
-            })
+            .text(
+              x - brick.width / 2 + ((i + 0.5) * brick.width) / chars.length,
+              y,
+              ch,
+              withMetrics(scene, { fontFamily: FONT_MONO, fontSize: '15px', color: '#39ff88' }),
+            )
             .setOrigin(0.5)
             .setDepth(30);
           scene.tweens.add({

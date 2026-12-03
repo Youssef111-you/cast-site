@@ -164,9 +164,12 @@ export default class GameScene extends Phaser.Scene {
     this.effects.levelClear();
     const gained = this.score.addFlat(LEVEL_CLEAR_BONUS * (this.levelIndex + 1));
     this.effects.floatText(this.W / 2, this.H / 2, `NIVEAU NETTOYÉ +${gained}`, '#00e5ff', 26);
-    this.balls.clear(true, true);
-    this.bonus.clear();
-    this.emitHud();
+    // Souvent appelé depuis un callback de collision : on nettoie à la frame suivante.
+    this.time.delayedCall(0, () => {
+      this.balls.clear(true, true);
+      this.bonus.clear();
+      this.emitHud();
+    });
 
     this.time.delayedCall(1600, () => {
       if (this.levelIndex + 1 < this.levels.length) this.startLevel(this.levelIndex + 1);
@@ -301,8 +304,10 @@ export default class GameScene extends Phaser.Scene {
   endGame(victory) {
     if (this.state === 'over') return;
     this.state = 'over';
-    this.balls.clear(true, true);
-    this.bonus.clear();
+    this.time.delayedCall(0, () => {
+      this.balls.clear(true, true);
+      this.bonus.clear();
+    });
     sound.play(victory ? 'victory' : 'gameover');
     const snap = this.stats.snapshot();
     this.time.delayedCall(victory ? 900 : 1300, () => {

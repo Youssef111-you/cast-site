@@ -42,6 +42,14 @@ class App {
   async start() {
     await loadFonts();
     this.game = createGame('game-root');
+    // Le canvas suit la taille réelle de son conteneur (changement d'écran, rotation, dashboard...).
+    if ('ResizeObserver' in window) {
+      let frame = 0;
+      new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => this.game.scale.refresh());
+      }).observe(document.getElementById('game-root'));
+    }
 
     this.hud = new Hud();
     this.dashboard = new Dashboard();
@@ -146,8 +154,9 @@ class App {
     this.mode = mode;
     document.body.classList.remove('mode-menu', 'mode-play', 'mode-end');
     document.body.classList.add('mode-' + mode);
-    // Le conteneur du canvas change de taille : Phaser doit recalculer son échelle.
-    requestAnimationFrame(() => this.game.scale.refresh());
+    // Le conteneur du canvas change de taille : Phaser doit recalculer son échelle
+    // (le ResizeObserver installé dans start() s'en charge aussi ; ceci couvre les navigateurs lents).
+    setTimeout(() => this.game.scale.refresh(), 60);
   }
 
   setPaused(paused) {
