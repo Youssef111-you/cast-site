@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="WEBSITE DESTROYER – Break the Web! Un casse-briques qui transforme la structure HTML réelle d'un site web en briques à détruire." />
+    <meta name="theme-color" content="#05040f" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>WEBSITE DESTROYER – Break the Web!</title>
+  </head>
+  <body class="mode-menu">
+    <!-- Le canvas Phaser : fond animé en menu, zone de jeu en partie -->
+    <div id="game-root" aria-hidden="true"></div>
+    <div class="fx-vignette" aria-hidden="true"></div>
+    <div class="fx-scanlines" aria-hidden="true"></div>
+
+    <!-- ============================ ACCUEIL ============================ -->
+    <section id="screen-home" class="screen is-active" aria-label="Accueil">
+      <div class="home">
+        <p class="kicker">Défi UPPA · Département Informatique · Casse-briques</p>
+        <h1 class="logo glitch" data-text="WEBSITE DESTROYER">WEBSITE DESTROYER</h1>
+        <p class="logo-sub"><span>&lt;</span>Break the Web!<span>/&gt;</span></p>
+
+        <div class="brick-burst" aria-hidden="true">
+          <span style="--c: var(--purple); --i: 0">&lt;h1&gt;</span>
+          <span style="--c: var(--pink); --i: 1">&lt;nav&gt;</span>
+          <span style="--c: var(--red); --i: 2">&lt;button&gt;</span>
+          <span style="--c: var(--blue); --i: 3">&lt;img&gt;</span>
+          <span style="--c: var(--green); --i: 4">&lt;p&gt;</span>
+          <span style="--c: var(--yellow); --i: 5">&lt;a&gt;</span>
+        </div>
+
+        <p class="tagline">
+          Entre l'adresse d'un vrai site : son code HTML est analysé, chaque titre, lien, image ou bouton devient une brique… à pulvériser.
+        </p>
+
+        <nav class="menu" aria-label="Menu principal">
+          <button class="btn btn-primary btn-big" data-action="play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>JOUER
+          </button>
+          <button class="btn" data-action="howto">COMMENT JOUER</button>
+          <button class="btn" data-action="settings">PARAMÈTRES</button>
+        </nav>
+
+        <p class="home-foot">Seule la représentation du site est détruite dans le jeu. Le site réel n'est jamais modifié.</p>
+      </div>
+    </section>
+
+    <!-- ======================= SÉLECTION DU SITE ======================= -->
+    <section id="screen-select" class="screen" aria-label="Choix du site">
+      <div class="panel select-panel">
+        <header class="panel-head">
+          <button class="btn-ghost" data-action="home">← Accueil</button>
+          <h2>Choisis ta cible</h2>
+        </header>
+
+        <form id="url-form" autocomplete="off" novalidate>
+          <label for="url-input">Adresse du site à détruire</label>
+          <div class="url-row">
+            <span class="url-prefix" aria-hidden="true">URL&gt;</span>
+            <input id="url-input" name="url" type="text" inputmode="url" spellcheck="false" placeholder="https://example.com" />
+            <button class="btn btn-primary" type="submit" id="btn-analyze">ANALYSER</button>
+          </div>
+        </form>
+
+        <div class="chips" aria-label="Exemples">
+          <span>Essais rapides :</span>
+          <button class="chip" data-url="https://example.com">example.com</button>
+          <button class="chip" data-url="https://fr.wikipedia.org/wiki/Casse-briques">Wikipédia · Casse-briques</button>
+          <button class="chip" data-url="https://news.ycombinator.com">Hacker News</button>
+          <button class="chip" data-url="https://developer.mozilla.org/fr/">MDN</button>
+        </div>
+
+        <div class="alt-sources">
+          <button class="btn btn-small" data-action="demo">MODE DÉMO · données locales</button>
+          <button class="btn btn-small" data-action="self">AUTO-DESTRUCTION · cette page</button>
+        </div>
+
+        <div id="terminal" class="terminal" hidden>
+          <ol id="terminal-log"></ol>
+        </div>
+
+        <div id="an-error" class="error-box" hidden role="alert">
+          <strong>Analyse impossible</strong>
+          <p id="an-error-msg"></p>
+          <button class="btn btn-small" data-action="demo">Jouer en mode démo</button>
+        </div>
+
+        <div id="analysis" class="analysis" hidden>
+          <div class="analysis-head">
+            <span id="an-badge" class="badge"></span>
+            <h3 id="an-title"></h3>
+            <p id="an-url" class="mono"></p>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><strong id="an-total">0</strong><small>éléments HTML détectés</small></div>
+            <div class="kpi"><strong id="an-classified">0</strong><small>éléments classés</small></div>
+            <div class="kpi"><strong id="an-bricks">0</strong><small>briques générées</small></div>
+            <div class="kpi"><strong id="an-levels">0</strong><small>niveaux</small></div>
+          </div>
+          <div id="an-cats" class="cat-bars"></div>
+          <details class="an-sample-wrap">
+            <summary>Aperçu des éléments réellement extraits</summary>
+            <ol id="an-sample" class="code-list"></ol>
+          </details>
+          <p id="an-note" class="note"></p>
+          <button id="btn-start" class="btn btn-primary btn-big">DÉTRUIRE CE SITE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== JEU ============================== -->
+    <section id="screen-play" class="screen" aria-label="Partie">
+      <header class="hud">
+        <div class="hud-site">
+          <span id="hud-source" class="badge"></span>
+          <span id="hud-host" class="mono"></span>
+        </div>
+        <div class="hud-stat"><small>NIVEAU</small><strong id="hud-level">1/1</strong></div>
+        <div class="hud-stat"><small>SCORE</small><strong id="hud-score">0</strong></div>
+        <div class="hud-stat hud-combo"><small>COMBO</small><strong id="hud-combo">x1.0</strong></div>
+        <div class="hud-stat"><small>VIES</small><strong id="hud-lives" class="lives"></strong></div>
+        <div id="hud-bonuses" class="hud-bonuses" aria-live="polite"></div>
+        <div class="hud-actions">
+          <button id="btn-dash" class="icon-btn" title="Tableau de bord" aria-label="Tableau de bord">
+            <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+          </button>
+          <button id="btn-mute" class="icon-btn" title="Couper la musique" aria-label="Musique">
+            <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+          </button>
+          <button id="btn-pause" class="icon-btn" title="Pause (P / Échap)" aria-label="Pause">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <aside id="dashboard" class="dashboard" aria-label="Tableau de bord">
+        <div class="dash-head">
+          <h3>Tableau de bord</h3>
+          <button class="icon-btn dash-close" aria-label="Fermer">×</button>
+        </div>
+
+        <dl id="dash-source" class="dash-source"></dl>
+
+        <div class="dash-progress">
+          <svg viewBox="0 0 120 120" class="donut" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" class="donut-track" />
+            <circle cx="60" cy="60" r="50" class="donut-value" id="donut-value" />
+          </svg>
+          <div class="donut-label"><strong id="dash-percent">0 %</strong><small>détruit</small></div>
+        </div>
+
+        <div class="dash-kpis">
+          <div><strong id="dash-total">0</strong><small>éléments HTML détectés</small></div>
+          <div><strong id="dash-represented">0</strong><small>éléments représentés</small></div>
+          <div><strong id="dash-remaining">0</strong><small>briques restantes</small></div>
+          <div><strong id="dash-destroyed">0</strong><small>briques détruites</small></div>
+          <div><strong id="dash-elements">0</strong><small>éléments supprimés</small></div>
+          <div><strong id="dash-score">0</strong><small>points</small></div>
+        </div>
+
+        <h4>Répartition par catégorie</h4>
+        <div id="dash-cats" class="cat-bars compact"></div>
+
+        <h4>Journal de destruction</h4>
+        <ol id="log-list" class="log-list"></ol>
+
+        <p class="note">Seule la représentation du site est détruite. Le site réel reste intact.</p>
+      </aside>
+
+      <div id="pause-overlay" class="overlay" hidden>
+        <div class="panel pause-panel">
+          <h2 class="glitch" data-text="PAUSE">PAUSE</h2>
+          <button class="btn btn-primary" data-action="resume">REPRENDRE</button>
+          <button class="btn" data-action="replay">RECOMMENCER</button>
+          <button class="btn" data-action="settings">PARAMÈTRES</button>
+          <button class="btn" data-action="quit">QUITTER LA PARTIE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== FIN ============================== -->
+    <section id="screen-end" class="screen" aria-label="Fin de partie">
+      <div class="panel end-panel">
+        <p id="end-kicker" class="kicker"></p>
+        <h2 id="end-title" class="end-title glitch" data-text=""></h2>
+        <p id="end-sub" class="end-sub"></p>
+
+        <div class="end-score">
+          <small>SCORE FINAL</small>
+          <strong id="end-score">0</strong>
+          <span id="end-record" class="record"></span>
+        </div>
+
+        <div class="end-grid">
+          <div><strong id="end-percent">0 %</strong><small>de destruction</small></div>
+          <div><strong id="end-elements">0</strong><small>éléments supprimés de la représentation</small></div>
+          <div><strong id="end-bricks">0</strong><small>briques détruites</small></div>
+          <div><strong id="end-combo">0</strong><small>meilleur combo</small></div>
+          <div><strong id="end-time">0:00</strong><small>durée</small></div>
+          <div><strong id="end-bonus">0</strong><small>bonus attrapés</small></div>
+        </div>
+
+        <div id="end-cats" class="cat-bars compact"></div>
+
+        <p class="note">Aucun élément du site réel n'a été supprimé : seule sa représentation dans le jeu a été détruite.</p>
+
+        <div class="end-actions">
+          <button class="btn btn-primary btn-big" data-action="replay">REJOUER</button>
+          <button class="btn btn-big" data-action="new-site">NOUVEAU SITE</button>
+          <button class="btn-ghost" data-action="home">Accueil</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ MODALES ============================ -->
+    <div id="modal-howto" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="howto-title">
+      <div class="panel modal-panel">
+        <header class="panel-head">
+          <h2 id="howto-title">Comment jouer</h2>
+          <button class="icon-btn" data-close aria-label="Fermer">×</button>
+        </header>
+        <div class="howto">
+          <section>
+            <h3>Le principe</h3>
+            <p>
+              Tu choisis un site web. Son code HTML est récupéré par notre API, puis analysé dans ton navigateur.
+              Chaque élément détecté (titre, lien, image, bouton…) devient une brique, placée dans l'ordre de la page.
+              Les niveaux suivent la structure du site : <em>en-tête</em>, <em>contenu</em>, <em>pied de page</em>, puis les <em>coulisses</em> du &lt;head&gt;.
+            </p>
+          </section>
+          <section>
+            <h3>Commandes</h3>
+            <ul class="keys">
+              <li><kbd>←</kbd><kbd>→</kbd> ou <kbd>Q</kbd><kbd>D</kbd> / <kbd>A</kbd><kbd>D</kbd> : déplacer la raquette</li>
+              <li><kbd>Souris</kbd> ou <kbd>doigt</kbd> : la raquette suit le pointeur</li>
+              <li><kbd>Espace</kbd>, clic ou tap : lancer la balle</li>
+              <li><kbd>P</kbd> ou <kbd>Échap</kbd> : pause</li>
+            </ul>
+            <p>L'angle de rebond dépend de l'endroit où la balle touche la raquette. Enchaîne les briques sans toucher la raquette pour faire grimper le <strong>combo</strong>.</p>
+          </section>
+          <section>
+            <h3>Les briques</h3>
+            <div id="howto-cats" class="howto-cats"></div>
+          </section>
+          <section>
+            <h3>Les bonus</h3>
+            <div id="howto-bonus" class="howto-cats"></div>
+          </section>
+          <section>
+            <h3>Éthique</h3>
+            <p>
+              L'analyse respecte le fichier <code>robots.txt</code> de chaque site, refuse les adresses privées et ne contourne aucune protection.
+              Si un site ne peut pas être analysé, le <strong>mode démo</strong> utilise un jeu de données local, clairement signalé.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-settings" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="panel modal-panel modal-small">
+        <header class="panel-head">
+          <h2 id="settings-title">Paramètres</h2>
+          <button class="icon-btn" data-close aria-label="Fermer">×</button>
+        </header>
+        <form id="settings-form" class="settings">
+          <label class="setting">
+            <span>Volume des effets</span>
+            <input type="range" name="sfxVolume" min="0" max="1" step="0.05" />
+          </label>
+          <label class="setting toggle">
+            <span>Musique</span>
+            <input type="checkbox" name="music" />
+          </label>
+          <fieldset class="setting">
+            <legend>Difficulté</legend>
+            <div class="segmented">
+              <label><input type="radio" name="difficulty" value="facile" /><span>Facile</span></label>
+              <label><input type="radio" name="difficulty" value="normal" /><span>Normal</span></label>
+              <label><input type="radio" name="difficulty" value="difficile" /><span>Difficile</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="setting">
+            <legend>Effets visuels</legend>
+            <div class="segmented">
+              <label><input type="radio" name="particles" value="high" /><span>Élevés</span></label>
+              <label><input type="radio" name="particles" value="low" /><span>Réduits</span></label>
+            </div>
+          </fieldset>
+          <label class="setting toggle">
+            <span>Afficher le contenu HTML sur les briques</span>
+            <input type="checkbox" name="labels" />
+          </label>
+          <p class="note">La difficulté et les étiquettes s'appliquent à la prochaine partie.</p>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden role="status"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
